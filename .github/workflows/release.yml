@@ -1,0 +1,125 @@
+name: Release installers
+
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Semantic version without the v prefix
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  windows-setup:
+    name: Windows x64 setup
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Resolve version
+        shell: pwsh
+        run: |
+          if ("${{ github.event_name }}" -eq "workflow_dispatch") {
+            "VERSION=${{ inputs.version }}" >> $env:GITHUB_ENV
+          } else {
+            "VERSION=$('${{ github.ref_name }}'.TrimStart('v'))" >> $env:GITHUB_ENV
+          }
+      - name: Build and test
+        run: |
+          cmake -S . -B build -DMAKOTO_BUILD_SHARED=ON -DMAKOTO_BUILD_TESTS=ON -DMAKOTO_BUILD_EXAMPLES=ON
+          cmake --build build --config Release --parallel
+          ctest --test-dir build -C Release --output-on-failure
+      - name: Stage installation
+        shell: pwsh
+        run: cmake --install build --config Release --prefix "$env:GITHUB_WORKSPACE/stage"
+      - name: Build Windows setup executable
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup --no-progress -y }
+          & $iscc "/DSourceDir=$env:GITHUB_WORKSPACE\stage" "/DOutputDir=$env:GITHUB_WORKSPACE\dist" "/DVersion=$env:VERSION" "packaging\windows\makoto-engine.iss"
+      - name: Verify setup artifact
+        shell: pwsh
+        run: |
+          $setup = Get-Item "dist\Makoto-Engine-$env:VERSION-Windows-x64-Setup.exe"
+          if ($setup.Length -lt 100000) { throw "Windows setup is unexpectedly small" }
+      - name: Attest Windows setup
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: dist/*.exe
+      - name: Upload Windows setup
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-setup
+          path: dist/*.exe
+          if-no-files-found: error
+
+  linux-setup:
+    name: Linux x86_64 setup
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Resolve version
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "VERSION=${{ inputs.version }}" >> "$GITHUB_ENV"
+          else
+            echo "VERSION=${GITHUB_REF_NAME#v}" >> "$GITHUB_ENV"
+          fi
+      - name: Build and test
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DMAKOTO_BUILD_SHARED=ON -DMAKOTO_BUILD_TESTS=ON -DMAKOTO_BUILD_EXAMPLES=ON
+          cmake --build build --parallel
+          ctest --test-dir build --output-on-failure
+      - name: Stage installation
+        run: cmake --install build --prefix "$GITHUB_WORKSPACE/stage"
+      - name: Build self-extracting Linux setup
+        run: sh scripts/build-linux-installer.sh "$GITHUB_WORKSPACE/stage" "$GITHUB_WORKSPACE/dist/Makoto-Engine-$VERSION-Linux-x86_64.run" "$VERSION"
+      - name: Verify setup in an isolated prefix
+        run: |
+          ./dist/Makoto-Engine-$VERSION-Linux-x86_64.run --prefix "$RUNNER_TEMP/makoto-engine"
+          LD_LIBRARY_PATH="$RUNNER_TEMP/makoto-engine/lib" "$RUNNER_TEMP/makoto-engine/bin/makoto-doctor" doctor
+          ./dist/Makoto-Engine-$VERSION-Linux-x86_64.run --prefix "$RUNNER_TEMP/makoto-engine" --uninstall
+      - name: Attest Linux setup
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: dist/*.run
+      - name: Upload Linux setup
+        uses: actions/upload-artifact@v4
+        with:
+          name: linux-setup
+          path: dist/*.run
+          if-no-files-found: error
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: [windows-setup, linux-setup]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download setup artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: "*-setup"
+          path: dist
+          merge-multiple: true
+      - name: Create SHA-256 manifest
+        run: cd dist && sha256sum * > SHA256SUMS.txt
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event_name == 'workflow_dispatch' && format('v{0}', inputs.version) || github.ref_name }}
+          target_commitish: ${{ github.sha }}
+          name: Makoto Engine ${{ github.event_name == 'workflow_dispatch' && inputs.version || github.ref_name }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: dist/*
+

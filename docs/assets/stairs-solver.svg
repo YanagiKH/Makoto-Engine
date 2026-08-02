@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="720" viewBox="0 0 1400 720" role="img" aria-labelledby="title desc">
+  <title id="title">Three-phase stair solver</title>
+  <desc id="desc">Low obstacle detection, clearance and forward sweep, then walkable landing probe</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#08101f"/><stop offset="1" stop-color="#16122e"/></linearGradient>
+    <marker id="cyanArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0l10 5-10 5z" fill="#27d9ed"/></marker>
+    <marker id="purpleArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0l10 5-10 5z" fill="#a36cff"/></marker>
+  </defs>
+  <rect width="1400" height="720" rx="32" fill="url(#bg)"/>
+  <text x="58" y="68" fill="#f5f8ff" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="34" font-weight="700">Collision-safe stair traversal</text>
+  <text x="58" y="104" fill="#94a8c9" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="20">The capsule moves immediately; the visual root eases out the physical height delta.</text>
+  <g font-family="Inter,Segoe UI,Arial,sans-serif">
+    <g transform="translate(48 150)">
+      <rect width="410" height="480" rx="24" fill="#0e1a2e" stroke="#263b5b" stroke-width="2"/>
+      <circle cx="52" cy="52" r="24" fill="#24d6f4"/><text x="52" y="60" fill="#07101d" font-size="23" text-anchor="middle" font-weight="800">1</text>
+      <text x="90" y="61" fill="#fff" font-size="25" font-weight="700">Detect the riser</text>
+      <path d="M40 400h205v-86h130v86" fill="none" stroke="#7182a8" stroke-width="8" stroke-linejoin="round"/>
+      <rect x="94" y="164" width="96" height="218" rx="48" fill="#182d4a" stroke="#29daef" stroke-width="5"/>
+      <line x1="142" y1="164" x2="142" y2="382" stroke="#4e6689" stroke-width="2" stroke-dasharray="8 8"/>
+      <path d="M190 292h86" fill="none" stroke="#27d9ed" stroke-width="6" marker-end="url(#cyanArrow)"/>
+      <circle cx="239" cy="292" r="8" fill="#ff7aaf"/>
+      <text x="38" y="434" fill="#9eb0cf" font-size="17"><tspan x="38">A low forward sweep hits a</tspan><tspan x="38" dy="25">non-walkable face.</tspan></text>
+    </g>
+    <g transform="translate(495 150)">
+      <rect width="410" height="480" rx="24" fill="#0e1a2e" stroke="#263b5b" stroke-width="2"/>
+      <circle cx="52" cy="52" r="24" fill="#748cff"/><text x="52" y="60" fill="#07101d" font-size="23" text-anchor="middle" font-weight="800">2</text>
+      <text x="90" y="61" fill="#fff" font-size="25" font-weight="700">Prove clearance</text>
+      <path d="M40 400h205v-86h130v86" fill="none" stroke="#7182a8" stroke-width="8" stroke-linejoin="round"/>
+      <rect x="94" y="118" width="96" height="218" rx="48" fill="#202c55" stroke="#748cff" stroke-width="5"/>
+      <path d="M142 330V91" fill="none" stroke="#a36cff" stroke-width="5" marker-end="url(#purpleArrow)"/>
+      <path d="M195 208h100" fill="none" stroke="#27d9ed" stroke-width="6" marker-end="url(#cyanArrow)"/>
+      <text x="38" y="422" fill="#9eb0cf" font-size="17"><tspan x="38">Sweep up by max step height,</tspan><tspan x="38" dy="25">then sweep forward. Either collision</tspan><tspan x="38" dy="25">rejects the step.</tspan></text>
+    </g>
+    <g transform="translate(942 150)">
+      <rect width="410" height="480" rx="24" fill="#0e1a2e" stroke="#263b5b" stroke-width="2"/>
+      <circle cx="52" cy="52" r="24" fill="#aa63ff"/><text x="52" y="60" fill="#07101d" font-size="23" text-anchor="middle" font-weight="800">3</text>
+      <text x="90" y="61" fill="#fff" font-size="25" font-weight="700">Land and smooth</text>
+      <path d="M40 400h205v-86h130v86" fill="none" stroke="#7182a8" stroke-width="8" stroke-linejoin="round"/>
+      <rect x="255" y="94" width="96" height="218" rx="48" fill="#2e2858" stroke="#aa63ff" stroke-width="5"/>
+      <path d="M303 77v92" fill="none" stroke="#a36cff" stroke-width="5" marker-end="url(#purpleArrow)"/>
+      <path d="M250 232c-54 8-76 29-76 80" fill="none" stroke="#27d9ed" stroke-width="4" stroke-dasharray="8 7"/>
+      <text x="38" y="422" fill="#9eb0cf" font-size="17"><tspan x="38">Sweep down onto a walkable normal,</tspan><tspan x="38" dy="25">reject overlap, then ease the render</tspan><tspan x="38" dy="25">root offset to zero.</tspan></text>
+    </g>
+  </g>
+  <text x="54" y="681" fill="#7890b7" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="17">Every phase uses host-engine collision queries, so custom meshes, moving platforms, and filtering remain under application control.</text>
+</svg>

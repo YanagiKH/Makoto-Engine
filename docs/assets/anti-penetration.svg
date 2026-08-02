@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="590" viewBox="0 0 1400 590" role="img" aria-labelledby="title desc">
+  <title id="title">Anti-penetration collision pipeline</title>
+  <desc id="desc">Bounded substeps feed iterative sweeps, surface sliding, and final overlap correction</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#08101f"/><stop offset="1" stop-color="#16122e"/></linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0l10 5-10 5z" fill="#6882b7"/></marker>
+  </defs>
+  <rect width="1400" height="590" rx="32" fill="url(#bg)"/>
+  <text x="58" y="70" fill="#f5f8ff" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="34" font-weight="700">Anti-penetration pipeline</text>
+  <text x="58" y="106" fill="#94a8c9" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="20">Large frame movement is bounded before collision solving; every loop has a configurable maximum.</text>
+  <g stroke="#6882b7" stroke-width="5" fill="none" marker-end="url(#arrow)"><path d="M309 286h68"/><path d="M641 286h68"/><path d="M973 286h68"/></g>
+  <g font-family="Inter,Segoe UI,Arial,sans-serif" text-anchor="middle">
+    <g transform="translate(48 175)"><rect width="261" height="225" rx="25" fill="#10213b" stroke="#24d6f4" stroke-width="3"/><text x="130" y="53" fill="#24d6f4" font-size="18" font-weight="700">SUBSTEP</text><text x="130" y="96" fill="#fff" font-size="25" font-weight="700">Bound distance</text><path d="M48 142h36m14 0h36m14 0h36m14 0h18" stroke="#24d6f4" stroke-width="8"/><text x="130" y="190" fill="#9fb1cf" font-size="17">Prevents tunneling on hitches</text></g>
+    <g transform="translate(380 175)"><rect width="261" height="225" rx="25" fill="#162143" stroke="#748cff" stroke-width="3"/><text x="130" y="53" fill="#8396ff" font-size="18" font-weight="700">CONTINUOUS</text><text x="130" y="96" fill="#fff" font-size="25" font-weight="700">Capsule sweep</text><rect x="64" y="121" width="54" height="86" rx="27" fill="#253967" stroke="#748cff" stroke-width="4"/><line x1="124" y1="165" x2="205" y2="165" stroke="#748cff" stroke-width="6"/><path d="M194 154l18 11-18 11" fill="#748cff"/><text x="130" y="215" fill="#9fb1cf" font-size="17">Stops at skin width</text></g>
+    <g transform="translate(712 175)"><rect width="261" height="225" rx="25" fill="#221f45" stroke="#aa63ff" stroke-width="3"/><text x="130" y="53" fill="#bd7eff" font-size="18" font-weight="700">ITERATIVE</text><text x="130" y="96" fill="#fff" font-size="25" font-weight="700">Sweep and slide</text><path d="M64 188l54-68 84 1" fill="none" stroke="#aa63ff" stroke-width="7"/><circle cx="118" cy="120" r="9" fill="#ff75ad"/><path d="M119 121l62-55" stroke="#27d9ed" stroke-width="4"/><text x="130" y="215" fill="#9fb1cf" font-size="17">Projects motion onto contact</text></g>
+    <g transform="translate(1044 175)"><rect width="308" height="225" rx="25" fill="#2b1d3f" stroke="#ff6fae" stroke-width="3"/><text x="154" y="53" fill="#ff86b9" font-size="18" font-weight="700">RECOVERY</text><text x="154" y="96" fill="#fff" font-size="25" font-weight="700">Depenetrate</text><rect x="85" y="120" width="62" height="90" rx="31" fill="#493054" stroke="#ff6fae" stroke-width="4"/><rect x="131" y="112" width="64" height="107" fill="#5b314b" opacity=".7"/><path d="M118 166H61" stroke="#27d9ed" stroke-width="6"/><path d="M69 155l-18 11 18 11" fill="#27d9ed"/><text x="154" y="215" fill="#9fb1cf" font-size="17">Applies host-provided MTDs</text></g>
+  </g>
+  <g font-family="Inter,Segoe UI,Arial,sans-serif" font-size="18" fill="#91a5c7"><text x="58" y="476">Safety bounds</text><text x="58" y="512" fill="#e8efff">8 substeps · 6 sweep iterations · 4 depenetration iterations by default</text><text x="58" y="550">All limits are configurable per character and remain deterministic for a fixed collision-query sequence.</text></g>
+</svg>
+
