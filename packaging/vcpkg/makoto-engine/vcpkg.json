@@ -1,0 +1,8 @@
+{
+  "name": "makoto-engine",
+  "version-semver": "1.0.0",
+  "description": "Engine-agnostic 3D character motion and collision motor",
+  "homepage": "https://github.com/YanagiKH/Makoto-Engine",
+  "license": "MIT"
+}
+
