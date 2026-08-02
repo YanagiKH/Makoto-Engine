@@ -267,9 +267,10 @@ ctest --preset sanitizers
 
 Every pull request builds shared and static libraries on Windows and Linux, compiles the public header
 as C11, treats C++ warnings as errors, runs behavior and installed-package tests, validates workflows
-and Markdown, and runs dependency review. CodeQL and address/undefined-behavior sanitizers add security
-and runtime coverage. Tagged versions must build and test both setup packages before the release job
-can publish them.
+and Markdown, and runs dependency review. CodeQL is used when GitHub Advanced Security is available;
+private repositories receive a strict GCC static-analyzer fallback. Address/undefined-behavior
+sanitizers add runtime coverage. Tagged versions must build and test both setup packages before the
+release job can publish them.
 
 ## Scope and guarantees
 

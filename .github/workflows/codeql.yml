@@ -15,6 +15,7 @@ permissions:
 jobs:
   analyze:
     name: C and C++ analysis
+    if: github.event.repository.private == false
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -31,3 +32,14 @@ jobs:
       - name: Analyze
         uses: github/codeql-action/analyze@v3
 
+  private-repository-analysis:
+    name: Private repository compiler analysis
+    if: github.event.repository.private
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Run GCC static analyzer with strict diagnostics
+        run: |
+          c++ -std=c++20 -O0 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -fanalyzer -Iinclude -c src/character_motor.cpp -o motor.o
+          c++ -std=c++20 -O0 -Wall -Wextra -Wpedantic -Wconversion -Wshadow -Werror -fanalyzer -Iinclude -c src/c_api.cpp -o c-api.o

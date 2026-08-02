@@ -10,7 +10,7 @@
 #include <span>
 
 struct MakotoMotor {
-    explicit MakotoMotor(const makoto::MotorConfig& config) : implementation(config) {}
+    explicit MakotoMotor(const makoto::MotorConfig& config) noexcept : implementation(config) {}
     makoto::CharacterMotor implementation;
 };
 
@@ -186,17 +186,13 @@ MakotoResult MAKOTO_CALL makoto_motor_create(const MakotoMotorConfig* config,
         set_error("motor configuration is invalid");
         return MAKOTO_ERROR_INVALID_CONFIG;
     }
-    try {
-        *out_motor = new MakotoMotor(converted);
-        set_error("");
-        return MAKOTO_OK;
-    } catch (const std::bad_alloc&) {
+    *out_motor = new (std::nothrow) MakotoMotor(converted);
+    if (*out_motor == nullptr) {
         set_error("motor allocation failed");
         return MAKOTO_ERROR_OUT_OF_MEMORY;
-    } catch (...) {
-        set_error("unexpected motor creation failure");
-        return MAKOTO_ERROR_INTERNAL;
     }
+    set_error("");
+    return MAKOTO_OK;
 }
 
 void MAKOTO_CALL makoto_motor_destroy(MakotoMotor* motor) { delete motor; }
@@ -307,4 +303,3 @@ MakotoResult MAKOTO_CALL makoto_motor_get_snapshot(const MakotoMotor* motor,
 }
 
 } // extern "C"
-

@@ -14,9 +14,32 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
       - name: Review dependency changes
+        if: github.event.repository.private == false
         uses: actions/dependency-review-action@v4
         with:
           fail-on-severity: moderate
           license-check: true
           deny-licenses: GPL-2.0, GPL-3.0, AGPL-3.0
+      - name: Validate dependency manifests on private repositories
+        if: github.event.repository.private
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
 
+          manifests = [
+              Path("vcpkg.json"),
+              Path("packaging/vcpkg/makoto-engine/vcpkg.json"),
+          ]
+          for manifest in manifests:
+              data = json.loads(manifest.read_text(encoding="utf-8"))
+              if data.get("license") != "MIT":
+                  raise SystemExit(f"Unexpected license in {manifest}")
+              dependencies = data.get("dependencies", [])
+              if dependencies:
+                  raise SystemExit(f"Unreviewed runtime dependencies in {manifest}: {dependencies}")
+          if not Path("LICENSE").is_file():
+              raise SystemExit("LICENSE is missing")
+          print("Private-repository manifest and license validation passed")
+          PY

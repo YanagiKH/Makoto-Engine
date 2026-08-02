@@ -57,7 +57,7 @@ struct MotorConfig {
     std::uint32_t max_depenetration_iterations{4};
     std::uint32_t max_substeps{8};
 
-    [[nodiscard]] bool valid() const noexcept;
+    [[nodiscard]] MAKOTO_API bool valid() const noexcept;
 };
 
 struct MotorInput {
@@ -90,7 +90,7 @@ struct MotorSnapshot {
 
 class MAKOTO_API CharacterMotor {
   public:
-    explicit CharacterMotor(MotorConfig config = {});
+    explicit CharacterMotor(MotorConfig config = {}) noexcept;
 
     [[nodiscard]] const MotorConfig& config() const noexcept { return config_; }
     [[nodiscard]] const MotorSnapshot& snapshot() const noexcept { return snapshot_; }

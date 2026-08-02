@@ -38,7 +38,8 @@ bool MotorConfig::valid() const noexcept {
            max_depenetration_iterations > 0U && max_substeps > 0U;
 }
 
-CharacterMotor::CharacterMotor(MotorConfig config) : config_(config.valid() ? config : MotorConfig{}) {
+CharacterMotor::CharacterMotor(MotorConfig config) noexcept
+    : config_(config.valid() ? config : MotorConfig{}) {
     snapshot_.ground_normal = kUp;
 }
 
