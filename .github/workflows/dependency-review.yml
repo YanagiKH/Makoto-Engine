@@ -14,14 +14,14 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
       - name: Review dependency changes
-        if: github.event.repository.private == false
+        if: vars.DEPENDENCY_REVIEW_ENABLED == 'true'
         uses: actions/dependency-review-action@v4
         with:
           fail-on-severity: moderate
           license-check: true
           deny-licenses: GPL-2.0, GPL-3.0, AGPL-3.0
-      - name: Validate dependency manifests on private repositories
-        if: github.event.repository.private
+      - name: Validate dependency manifests and licenses
+        if: vars.DEPENDENCY_REVIEW_ENABLED != 'true'
         shell: bash
         run: |
           python3 - <<'PY'
