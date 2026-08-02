@@ -51,7 +51,7 @@ jobs:
           $setup = Get-Item "dist\Makoto-Engine-$env:VERSION-Windows-x64-Setup.exe"
           if ($setup.Length -lt 100000) { throw "Windows setup is unexpectedly small" }
       - name: Attest Windows setup
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: dist/*.exe
       - name: Upload Windows setup
@@ -90,7 +90,7 @@ jobs:
           LD_LIBRARY_PATH="$RUNNER_TEMP/makoto-engine/lib" "$RUNNER_TEMP/makoto-engine/bin/makoto-doctor" doctor
           "./dist/Makoto-Engine-${VERSION}-Linux-x86_64.run" --prefix "$RUNNER_TEMP/makoto-engine" --uninstall
       - name: Attest Linux setup
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: dist/*.run
       - name: Upload Linux setup
