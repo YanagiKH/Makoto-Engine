@@ -5,7 +5,7 @@
 [![Release](https://img.shields.io/github/v/release/YanagiKH/Makoto-Engine?display_name=tag&sort=semver)](https://github.com/YanagiKH/Makoto-Engine/releases)
 [![License: MIT](https://img.shields.io/badge/license-MIT-24d6f4.svg)](LICENSE)
 
-![A 3D mannequin walking, running, climbing stairs, and jumping through a physics test course](docs/assets/makoto-engine-hero.png)
+<img width="1672" height="941" alt="Makoto" src="https://github.com/user-attachments/assets/b728e5f7-b34a-4682-882b-c681fa275cde" />
 
 Makoto Engine is a production-oriented, engine-independent 3D character motion and collision motor.
 It provides the difficult physical layer—continuous capsule movement, stair traversal, slope handling,
